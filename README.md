@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Functional Timer ⏱️
 
-## Getting Started
+Timer para entrenamiento funcional, pensado como **PWA para el celular**.
+Soporta los modos más usados de CrossFit / funcional:
 
-First, run the development server:
+| Modo | Qué hace |
+|------|----------|
+| 🔁 **AMRAP** | Cuenta atrás fija (ej. 20 min): hacés tantas rondas como puedas. |
+| ⏱️ **EMOM** | Cada intervalo (por defecto 1 min) arranca una ronda nueva. |
+| ⚡ **Tabata / Intervalos** | Ciclos de trabajo/descanso por rondas y series (ej. 20s on / 10s off × 8). |
+| 🏁 **For Time** | Cronómetro ascendente con tope opcional. |
+| ⏳ **Cuenta atrás** | Temporizador simple. |
+
+## Características
+
+- **Beeps de audio**: 3-2-1 antes de cada cambio, tono de arranque, tono de descanso y final.
+- **Wake Lock**: la pantalla no se apaga mientras corre el timer.
+- **Motor preciso**: usa `performance.now()` con offsets acumulados, así no acumula drift aunque el navegador limite la pestaña.
+- **Offline**: service worker + manifest → instalable y funciona sin conexión.
+- **Recuerda tu config** por modo (localStorage).
+
+## Desarrollo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev      # http://localhost:3000
+npm run build    # build de producción
+npm start        # sirve el build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Instalar en el celular
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Servila en HTTPS (ej. desplegada en Vercel) o entrá desde el móvil a tu IP local.
+2. En el navegador: menú → **"Agregar a pantalla de inicio"**.
+3. Se abre a pantalla completa, sin barra del navegador.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> El PWA necesita HTTPS para instalarse (excepto en `localhost`). Para probar en
+> el celular en la misma red, lo más simple es desplegar en Vercel.
 
-## Learn More
+## Estructura
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/            layout + page (orquestador de pantallas)
+  components/     HomeScreen · ConfigScreen · RunScreen
+  lib/
+    types.ts          modelos y defaults por modo
+    buildSegments.ts  config → secuencia de segmentos
+    useEngine.ts      motor del timer (rAF + cues de audio)
+    audio.ts          beeps con Web Audio API
+    useWakeLock.ts    mantiene la pantalla encendida
+public/
+  manifest.json · sw.js · icon.svg · icon-{192,512}.png
+scripts/
+  gen-icons.mjs   genera los PNG del ícono (sin dependencias)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Ideas para más adelante
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Vibración (Vibration API) además del sonido.
+- Guardar resultados / historial de WODs.
+- Secuencias encadenadas (ej. warmup → AMRAP → cooldown).
+- Sonidos personalizables y modo "voz" que cante las rondas.
